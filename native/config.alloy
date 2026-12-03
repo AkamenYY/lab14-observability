@@ -1,0 +1,30 @@
+// Native version of monitoring/config.alloy: no Docker socket here, so Alloy tails
+// the log files the processes write (one JSON line per request) and adds the SAME labels.
+local.file_match "lab14" {
+  path_targets = [
+    {"__path__" = "C:/Users/klino/lab14-bin/logs/lab14-app.log", "service" = "lab14-app"},
+    {"__path__" = "C:/Users/klino/lab14-bin/logs/webhook.log",   "service" = "webhook"},
+  ]
+}
+
+loki.source.file "lab14" {
+  targets    = local.file_match.lab14.targets
+  forward_to = [loki.process.lab14.receiver]
+}
+
+// a FEW labels: where the line came from. Never request_id.
+loki.process "lab14" {
+  stage.static_labels {
+    values = { project = "lab14" }
+  }
+  stage.label_drop {
+    values = ["filename"]
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://localhost:3100/loki/api/v1/push"
+  }
+}

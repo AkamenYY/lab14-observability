@@ -1,0 +1,17 @@
+# Same as monitoring/prometheus.yml, but every component runs as a local process (no Docker on this laptop)
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+rule_files:
+  - ../monitoring/rules.yml
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["localhost:9093"]
+scrape_configs:
+  - job_name: lab14-app
+    static_configs:
+      - targets: ["localhost:8000"]
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
